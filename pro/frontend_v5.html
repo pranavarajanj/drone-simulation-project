@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Master Drone AI — Control System v4.0</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700;800&family=Share+Tech+Mono&family=Exo+2:wght@700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#020810;--panel:#050f1c;--card:#081522;--card2:#0b1d2e;
+  --border:#0d2237;--dim:#1a3452;
+  --accent:#f97316;--red:#ef4444;--blue:#3b82f6;
+  --cyan:#06b6d4;--green:#22c55e;--yellow:#eab308;--purple:#a855f7;--pink:#ec4899;
+  --text:#e2e8f0;--muted:#475569;
+}
+body{font-family:'Rajdhani',sans-serif;background:var(--bg);color:var(--text);height:100vh;overflow:hidden;font-size:13px}
+button,input,select,textarea{font-family:'Rajdhani',sans-serif}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--panel)}
+::-webkit-scrollbar-thumb{background:var(--dim);border-radius:2px}
+
+/* ═══ LOGIN PAGE ════════════════════════════════════════════════ */
+#login-page{position:fixed;inset:0;background:#020810;display:flex;align-items:center;justify-content:center;z-index:9999}
+.lbg{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.lbg-grid{position:absolute;inset:0;opacity:.04;
+  background-image:linear-gradient(#3b82f6 1px,transparent 1px),linear-gradient(90deg,#3b82f6 1px,transparent 1px);
+  background-size:44px 44px}
+.lorb{position:absolute;border-radius:50%;filter:blur(90px);animation:orbF 7s ease-in-out infinite}
+.lbox{
+  background:rgba(8,21,34,.96);border:1px solid rgba(59,130,246,.18);
+  border-radius:22px;padding:42px 40px;width:450px;max-width:96vw;
+  box-shadow:0 24px 64px #000b,0 0 0 1px rgba(59,130,246,.06);
+  backdrop-filter:blur(24px);position:relative;z-index:2;animation:fadeUp .6s ease;
+}
+.llogo{display:flex;align-items:center;gap:13px;margin-bottom:30px;justify-content:center}
+.llogo-ico{width:54px;height:54px;border-radius:15px;
+  background:linear-gradient(135deg,var(--accent),var(--red));
+  display:flex;align-items:center;justify-content:center;font-size:28px;
+  box-shadow:0 0 24px #f9731645}
+.llogo-name{font-family:'Exo 2',sans-serif;font-size:20px;font-weight:900;letter-spacing:2px;line-height:1.1}
+.llogo-sub{font-size:9px;color:var(--muted);letter-spacing:3px;margin-top:1px}
+.ltabs{display:flex;background:var(--bg);border-radius:10px;padding:3px;margin-bottom:26px}
+.ltab{flex:1;border:none;background:none;color:var(--muted);padding:9px;border-radius:8px;
+  font-weight:700;font-size:11px;cursor:pointer;letter-spacing:.5px;transition:all .2s}
+.ltab.on{background:#0d2237;color:var(--text)}
+.fg{margin-bottom:15px}
+.fl{display:block;font-size:9px;font-weight:700;letter-spacing:1.2px;color:var(--muted);margin-bottom:6px;text-transform:uppercase}
+.fi{width:100%;background:#030c15;border:1px solid var(--dim);border-radius:8px;
+  padding:11px 14px;color:var(--text);font-size:13px;outline:none;transition:border-color .2s}
+.fi:focus{border-color:var(--blue)}
+.fi::placeholder{color:#1e3a5f}
+.fr2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.role-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:16px}
+.rbtn{background:#030c15;border:2px solid var(--dim);border-radius:10px;
+  padding:13px 8px;text-align:center;cursor:pointer;transition:all .2s}
+.rbtn.sel-admin{border-color:var(--red);background:#ef444410}
+.rbtn.sel-user{border-color:var(--blue);background:#3b82f610}
+.ric{font-size:26px;display:block;margin-bottom:4px}
+.rl{font-size:11px;font-weight:700;letter-spacing:.5px}
+.rsub{font-size:8px;color:var(--muted);display:block;margin-top:2px}
+.lbtn{width:100%;background:linear-gradient(135deg,var(--accent) 0%,#dc2626 100%);border:none;
+  border-radius:10px;padding:13px;color:#fff;font-weight:800;font-size:14px;
+  cursor:pointer;letter-spacing:.8px;box-shadow:0 4px 20px #f9731630;transition:all .2s;margin-top:4px}
+.lbtn:hover{transform:translateY(-1px);box-shadow:0 7px 28px #f9731650}
+.lerr{background:#ef444412;border:1px solid #ef444440;border-radius:8px;
+  padding:10px 14px;color:var(--red);font-size:11px;margin-bottom:14px;display:none}
+.lsub{background:linear-gradient(135deg,var(--blue),var(--purple));border:none;
+  border-radius:10px;padding:13px;color:#fff;font-weight:800;font-size:14px;
+  cursor:pointer;letter-spacing:.8px;box-shadow:0 4px 20px #3b82f630;width:100%;transition:all .2s;margin-top:4px}
+.lsub:hover{transform:translateY(-1px)}
+.lsuccess{background:#22c55e12;border:1px solid #22c55e40;border-radius:8px;padding:10px 14px;color:var(--green);font-size:11px;margin-bottom:14px;display:none}
+
+/* ═══ MAIN APP ═════════════════════════════════════════════════ */
+#app{display:none;flex-direction:column;height:100vh}
+#app.show{display:flex}
+
+/* ═══ NAVBAR ════════════════════════════════════════════════════ */
+#nav{
+  height:58px;display:flex;align-items:center;padding:0 16px;
+  background:var(--panel);border-bottom:1px solid var(--dim);
+  flex-shrink:0;z-index:300;box-shadow:0 2px 24px #000b;gap:0;
+}
+.nav-logo{display:flex;align-items:center;gap:10px;margin-right:20px;flex-shrink:0}
+.nav-logo-ico{width:36px;height:36px;border-radius:9px;
+  background:linear-gradient(135deg,var(--accent),var(--red));
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  box-shadow:0 0 14px #f9731640}
+.nav-logo-txt{font-family:'Exo 2',sans-serif;font-weight:900;font-size:13px;letter-spacing:1.5px;line-height:1.1}
+.nav-logo-sub{font-size:8px;color:var(--muted);letter-spacing:2.5px}
+/* Tab buttons — icon stacked above label like screenshot */
+.nb{
+  background:none;border:none;border-bottom:2px solid transparent;
+  color:var(--muted);padding:0 14px;height:58px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:2px;transition:all .2s;flex-shrink:0;min-width:70px;
+}
+.nb-ico{font-size:16px;line-height:1}
+.nb-lbl{font-size:9px;font-weight:700;letter-spacing:.8px;line-height:1}
+.nb.on{color:var(--accent);border-bottom-color:var(--accent)}
+.nb:hover:not(.on){color:var(--text)}
+.nav-sep{width:1px;height:28px;background:var(--dim);margin:0 8px;flex-shrink:0}
+.emg-chip{display:flex;align-items:center;gap:5px;background:#ef444414;
+  border:1px solid #ef444450;border-radius:18px;padding:3px 10px;animation:blink 1s infinite;flex-shrink:0}
+.emg-chip span{color:var(--red);font-size:9px;font-weight:700;letter-spacing:1px}
+.nav-r{margin-left:auto;display:flex;align-items:center;gap:9px;flex-shrink:0}
+#clock{font-family:'Share Tech Mono',monospace;font-size:13px;color:#64748b;letter-spacing:1.5px;min-width:70px;text-align:right}
+.ws-badge{font-size:8px;font-weight:700;padding:3px 8px;border-radius:8px;letter-spacing:.5px}
+.ws-ok{background:#22c55e15;border:1px solid #22c55e40;color:var(--green)}
+.ws-err{background:#ef444415;border:1px solid #ef444440;color:var(--red);animation:blink .8s infinite}
+/* Notification bell */
+.notif-wrap{position:relative}
+.notif-ico{background:var(--card2);border:1px solid var(--border);border-radius:8px;
+  width:36px;height:36px;display:flex;align-items:center;justify-content:center;
+  font-size:16px;cursor:pointer;transition:all .2s}
+.notif-ico:hover{border-color:var(--accent)}
+.notif-badge{position:absolute;top:-5px;right:-5px;background:var(--red);color:#fff;
+  border-radius:50%;min-width:17px;height:17px;font-size:8px;font-weight:800;
+  display:none;align-items:center;justify-content:center;padding:0 3px}
+/* User pill */
+.user-pill{display:flex;align-items:center;gap:8px;background:var(--card2);
+  border:1px solid var(--border);border-radius:22px;padding:4px 13px 4px 4px;cursor:default}
+.user-av{width:28px;height:28px;border-radius:50%;background:var(--dim);
+  display:flex;align-items:center;justify-content:center;font-size:14px}
+.user-name{font-size:11px;font-weight:700;line-height:1.1}
+.user-role{font-size:8px;color:var(--muted);letter-spacing:.5px}
+/* Logout icon btn */
+.logout-ico{background:var(--card2);border:1px solid var(--border);border-radius:8px;
+  width:34px;height:34px;display:flex;align-items:center;justify-content:center;
+  font-size:15px;cursor:pointer;color:var(--muted);transition:all .2s}
+.logout-ico:hover{border-color:var(--red);color:var(--red)}
+/* SOS button */
+.sos-btn{background:#7f1d1d;border:1px solid #991b1b;color:#fff;font-weight:800;
+  font-size:10px;padding:6px 14px;border-radius:6px;cursor:pointer;letter-spacing:2px;
+  transition:all .2s;flex-shrink:0}
+.sos-btn.on{background:var(--red);animation:blink .5s infinite;box-shadow:0 0 18px #ef444488}
+
+/* ═══ CONTENT ═══════════════════════════════════════════════════ */
+#content{flex:1;min-height:0;overflow:hidden;position:relative}
+.tp{display:none;height:100%;overflow:hidden}
+.tp.on{display:flex}
+
+/* ═══ MAP TOOLBAR ════════════════════════════════════════════════ */
+#map-toolbar{
+  position:absolute;top:10px;left:50%;transform:translateX(-50%);
+  z-index:450;display:flex;align-items:center;gap:7px;
+  background:rgba(5,15,28,.92);border:1px solid var(--dim);
+  border-radius:11px;padding:7px 10px;backdrop-filter:blur(12px);
+  box-shadow:0 4px 20px #0009;
+}
+.map-search-wrap{display:flex;align-items:center;gap:5px}
+#map-search{background:#030c15;border:1px solid var(--dim);border-radius:7px;
+  padding:7px 12px;color:var(--text);font-size:12px;outline:none;width:220px;transition:border-color .2s}
+#map-search:focus{border-color:var(--blue)}
+#map-search::placeholder{color:#1e3a5f}
+.map-tbtn{background:#0d2237;border:1px solid var(--dim);border-radius:7px;
+  padding:7px 12px;color:var(--text);font-size:11px;font-weight:700;
+  cursor:pointer;transition:all .2s;white-space:nowrap;display:flex;align-items:center;gap:5px}
+.map-tbtn:hover{border-color:var(--accent);color:var(--accent)}
+.map-tbtn.on{background:#7c3aed22;border-color:var(--purple);color:var(--purple)}
+.map-tbtn.danger.on{background:#ef444422;border-color:var(--red);color:var(--red)}
+.map-sep{width:1px;height:22px;background:var(--dim)}
+.map-live-badge{display:flex;align-items:center;gap:4px;background:#22c55e15;border:1px solid #22c55e44;border-radius:6px;padding:4px 9px;font-size:9px;font-weight:700;color:var(--green)}
+.map-live-dot{width:5px;height:5px;border-radius:50%;background:var(--green);animation:blink .8s infinite}
+
+/* ═══ NOTIFICATION PANEL ════════════════════════════════════════ */
+#notif-panel{
+  position:absolute;top:66px;right:14px;z-index:600;width:340px;
+  background:var(--panel);border:1px solid var(--dim);border-radius:13px;
+  box-shadow:0 8px 32px #000b;display:none;overflow:hidden;max-height:520px;flex-direction:column;
+}
+.np-hdr{display:flex;align-items:center;justify-content:space-between;padding:12px 15px;border-bottom:1px solid var(--border);flex-shrink:0}
+.notif-item{padding:11px 15px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.notif-item:hover{background:var(--card2)}
+.notif-item.unread{border-left:3px solid var(--accent)}
+
+/* ═══ TOAST ALERTS ══════════════════════════════════════════════ */
+#toasts{position:fixed;top:72px;right:16px;z-index:9998;display:flex;flex-direction:column;gap:8px;pointer-events:none;max-width:380px}
+.toast{background:var(--panel);border-radius:12px;padding:13px 16px;pointer-events:all;
+  display:flex;gap:10px;animation:toastIn .4s cubic-bezier(.23,1,.32,1);
+  box-shadow:0 8px 30px #000b;border-left:4px solid;position:relative;cursor:pointer}
+.toast.emergency{border-color:var(--red);box-shadow:0 8px 30px #ef444430}
+.toast.warning  {border-color:var(--yellow)}
+.toast.info     {border-color:var(--blue)}
+.toast.success  {border-color:var(--green)}
+.toast.critical {border-color:var(--purple)}
+.t-ico{font-size:20px;flex-shrink:0;margin-top:1px}
+.t-body{flex:1;min-width:0}
+.t-title{font-weight:800;font-size:12px;margin-bottom:2px}
+.t-msg{font-size:10px;color:#94a3b8;line-height:1.5}
+.t-algo{font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);margin-top:4px;background:var(--card);border-radius:3px;padding:2px 6px;display:inline-block}
+.t-prog{position:absolute;bottom:0;left:0;height:2px;border-radius:0 0 0 12px;background:currentColor;animation:shrink 8s linear forwards}
+.t-close{position:absolute;top:7px;right:9px;background:none;border:none;color:var(--muted);cursor:pointer;font-size:13px}
+
+/* ═══ SIDEBAR ════════════════════════════════════════════════════ */
+.sbar{flex-shrink:0;border-right:1px solid var(--border);padding:12px;display:flex;flex-direction:column;gap:9px;overflow-y:auto}
+.stit{background:linear-gradient(90deg,#0f2040,#0a1525);border:1px solid var(--dim);border-radius:7px;padding:9px 13px;font-weight:800;font-size:10px;text-align:center;letter-spacing:2.5px}
+
+/* ═══ CARDS ═════════════════════════════════════════════════════ */
+.c{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:13px}
+.cs{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px 11px}
+.lbl{color:var(--muted);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;font-weight:700}
+.val{color:var(--text);font-weight:700;font-family:'Share Tech Mono',monospace;font-size:12px}
+.va{color:var(--accent);font-weight:800;font-family:'Share Tech Mono',monospace;font-size:12px}
+.vr{color:var(--red);font-weight:800;font-family:'Share Tech Mono',monospace;font-size:12px}
+.vg{color:var(--green);font-weight:800;font-family:'Share Tech Mono',monospace;font-size:12px}
+.vc{color:var(--cyan);font-weight:800;font-family:'Share Tech Mono',monospace;font-size:12px}
+.vy{color:var(--yellow);font-weight:800;font-family:'Share Tech Mono',monospace;font-size:12px}
+
+/* ═══ BATTERY ════════════════════════════════════════════════════ */
+.bbar{height:5px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:4px}
+.bfil{height:100%;border-radius:3px;transition:width .8s,background .5s}
+
+/* ═══ RISK BADGES ════════════════════════════════════════════════ */
+.rh{color:var(--red);background:#ef444415;border:1px solid #ef444440;border-radius:14px;padding:2px 8px;font-size:9px;font-weight:700}
+.rm{color:var(--accent);background:#f9731615;border:1px solid #f9731640;border-radius:14px;padding:2px 8px;font-size:9px;font-weight:700}
+.rl{color:var(--green);background:#22c55e15;border:1px solid #22c55e40;border-radius:14px;padding:2px 8px;font-size:9px;font-weight:700}
+
+/* ═══ STATUS BADGES ══════════════════════════════════════════════ */
+.st-pending{color:var(--yellow);background:#eab30812;border:1px solid #eab30840;border-radius:4px;padding:2px 7px;font-size:9px;font-weight:700}
+.st-acknowledged{color:var(--blue);background:#3b82f612;border:1px solid #3b82f640;border-radius:4px;padding:2px 7px;font-size:9px;font-weight:700}
+.st-in_progress{color:var(--accent);background:#f9731612;border:1px solid #f9731640;border-radius:4px;padding:2px 7px;font-size:9px;font-weight:700}
+.st-resolved{color:var(--green);background:#22c55e12;border:1px solid #22c55e40;border-radius:4px;padding:2px 7px;font-size:9px;font-weight:700}
+.st-closed{color:var(--muted);background:#47556912;border:1px solid #47556940;border-radius:4px;padding:2px 7px;font-size:9px;font-weight:700}
+
+/* ═══ COMPLAINT ROWS ═════════════════════════════════════════════ */
+.crow{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:13px;transition:all .2s;cursor:pointer;animation:slideDown .3s ease}
+.crow:hover{border-color:var(--blue);background:var(--card2)}
+.crow.urgent{border-color:#ef444466}
+
+/* ═══ LIVE FEED ══════════════════════════════════════════════════ */
+.fbox{position:relative;border-radius:9px;overflow:hidden;background:#040c16;width:100%;height:100%}
+.fgrid{position:absolute;inset:0;opacity:.05;background-image:linear-gradient(#06b6d4 1px,transparent 1px),linear-gradient(90deg,#06b6d4 1px,transparent 1px);background-size:28px 28px}
+.fscan{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#3b82f644,transparent);animation:scanLine 3s linear infinite}
+.fcn{position:absolute;width:13px;height:13px}
+.ftl{top:7px;left:7px;border-top:2px solid var(--accent);border-left:2px solid var(--accent)}
+.ftr{top:7px;right:7px;border-top:2px solid var(--accent);border-right:2px solid var(--accent)}
+.fbl{bottom:7px;left:7px;border-bottom:2px solid var(--accent);border-left:2px solid var(--accent)}
+.fbr{bottom:7px;right:7px;border-bottom:2px solid var(--accent);border-right:2px solid var(--accent)}
+.bldg{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:58%;height:52%;background:var(--card);clip-path:polygon(10% 100%,10% 25%,20% 12%,80% 12%,90% 25%,90% 100%);opacity:.4}
+.fire-ov{position:absolute;bottom:22%;left:25%;width:50%;height:26%;background:radial-gradient(ellipse,#ff6b1a99,transparent 70%);animation:fireFlicker .5s ease infinite alternate;display:none}
+.livbdg{display:inline-flex;align-items:center;gap:4px;background:var(--red);color:#fff;font-weight:700;font-size:9px;padding:2px 7px;border-radius:3px;letter-spacing:1px}
+.ldot{width:5px;height:5px;background:#fff;border-radius:50%;animation:blink 1s infinite}
+
+/* ═══ MODAL ══════════════════════════════════════════════════════ */
+.moverlay{position:fixed;inset:0;background:#000000bb;backdrop-filter:blur(5px);z-index:800;display:flex;align-items:center;justify-content:center}
+.mbox{background:var(--card);border:1px solid var(--dim);border-radius:16px;padding:26px;max-width:560px;width:95%;max-height:90vh;overflow-y:auto;animation:modalPop .35s ease}
+.mhdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.mttl{font-size:15px;font-weight:800;letter-spacing:.5px}
+.mcls{background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer}
+
+/* ═══ FORM ELEMENTS ══════════════════════════════════════════════ */
+.fsel{width:100%;background:#030c15;border:1px solid var(--dim);border-radius:7px;padding:10px 13px;color:var(--text);font-size:12px;outline:none;cursor:pointer;appearance:none}
+.fsel:focus{border-color:var(--blue)}
+.fta{width:100%;background:#030c15;border:1px solid var(--dim);border-radius:7px;padding:10px 13px;color:var(--text);font-size:12px;outline:none;resize:vertical;min-height:80px;line-height:1.5}
+.fta:focus{border-color:var(--blue)}
+.fi2{width:100%;background:#030c15;border:1px solid var(--dim);border-radius:8px;padding:11px 14px;color:var(--text);font-size:13px;outline:none;transition:border-color .2s}
+.fi2:focus{border-color:var(--blue)}
+.fi2::placeholder{color:#1e3a5f}
+
+/* ═══ TABLE ══════════════════════════════════════════════════════ */
+.tblhdr{display:grid;gap:10px;padding:7px 12px;background:var(--card2);border-radius:7px 7px 0 0;font-size:9px;font-weight:700;letter-spacing:1px;color:var(--muted)}
+.tblrow{display:grid;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border);font-size:11px;transition:background .15s;cursor:pointer;align-items:center}
+.tblrow:hover{background:var(--card2)}
+
+/* ═══ CHATBOT ════════════════════════════════════════════════════ */
+#chat-fab{position:fixed;bottom:22px;right:22px;z-index:600;width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));border:none;font-size:22px;cursor:pointer;box-shadow:0 4px 20px #3b82f688;display:none;animation:chatPulse 2.5s ease infinite}
+#chat-box{position:fixed;bottom:86px;right:22px;z-index:600;width:355px;height:490px;background:var(--panel);border:1px solid var(--dim);border-radius:16px;display:none;flex-direction:column;box-shadow:0 8px 40px #000b;overflow:hidden}
+#chat-box.show{display:flex}
+.chat-hdr{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--card2)}
+.chat-av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:15px}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cbub{max-width:88%;padding:9px 12px;border-radius:10px;font-size:12px;line-height:1.55;animation:slideDown .2s ease}
+.cbub.user{background:var(--blue);color:#fff;align-self:flex-end;border-radius:10px 10px 2px 10px}
+.cbub.bot{background:var(--card2);color:var(--text);align-self:flex-start;border-radius:10px 10px 10px 2px}
+.typing{display:none;align-self:flex-start;gap:4px;align-items:center;padding:9px 12px;background:var(--card2);border-radius:10px}
+.tdot{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:typingDot 1s infinite}
+.tdot:nth-child(2){animation-delay:.2s}.tdot:nth-child(3){animation-delay:.4s}
+.chat-inp-row{display:flex;gap:7px;padding:10px;border-top:1px solid var(--border);flex-shrink:0}
+.chat-inp{flex:1;background:#030c15;border:1px solid var(--dim);border-radius:8px;padding:8px 12px;color:var(--text);font-size:12px;outline:none}
+.chat-inp:focus{border-color:var(--blue)}
+.chat-send{background:var(--blue);border:none;border-radius:8px;width:34px;height:34px;color:#fff;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+
+/* ═══ REPORT FORM ════════════════════════════════════════════════ */
+.type-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:4px}
+.type-btn{background:#030c15;border:2px solid var(--dim);border-radius:9px;padding:12px 6px;text-align:center;cursor:pointer;transition:all .2s}
+.type-btn.sel{border-color:var(--red);background:#ef444410}
+.type-ico{font-size:22px;display:block;margin-bottom:3px}
+.type-lbl{font-size:9px;font-weight:700;letter-spacing:.5px}
+.emg-btn{width:100%;background:linear-gradient(135deg,var(--red),#9b1c1c);border:none;border-radius:9px;padding:13px;color:#fff;font-weight:800;font-size:13px;cursor:pointer;letter-spacing:.5px;box-shadow:0 4px 16px #ef444428;transition:all .2s;margin-top:6px}
+.emg-btn:hover{transform:translateY(-1px);box-shadow:0 6px 20px #ef444445}
+.sub-btn{width:100%;background:linear-gradient(135deg,var(--blue),var(--purple));border:none;border-radius:9px;padding:13px;color:#fff;font-weight:800;font-size:13px;cursor:pointer;letter-spacing:.5px;box-shadow:0 4px 16px #3b82f628;transition:all .2s;margin-top:4px}
+.sub-btn:hover{transform:translateY(-1px)}
+
+/* ═══ FOOTER BUTTONS ═════════════════════════════════════════════ */
+.fbtn{background:var(--card);border:1px solid var(--border);border-radius:9px;padding:11px 8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;font-weight:700;font-size:10px;letter-spacing:.5px;color:var(--text);transition:all .2s;font-family:'Rajdhani',sans-serif}
+.fbtn:hover{border-color:var(--accent)}
+.divrow{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--border)}
+.divrow:last-child{border:none}
+
+/* ═══ THERMAL FILTER ═════════════════════════════════════════════ */
+.leaflet-container{background:#1a1a1a!important}
+/* No dark filter by default — full colour OSM */
+.leaflet-tile-pane{filter:none}
+.leaflet-tile-pane.thermal{filter:sepia(1) hue-rotate(310deg) saturate(2.5) brightness(.85) contrast(1.2)!important}
+.leaflet-control-attribution{background:rgba(5,15,28,.85)!important;color:#64748b!important;font-size:9px!important}
+.leaflet-control-attribution a{color:var(--cyan)!important}
+.leaflet-control-zoom a{background:var(--card)!important;color:var(--text)!important;border-color:var(--dim)!important}
+.leaflet-popup-content-wrapper{background:#07111e!important;border:1px solid var(--dim)!important;color:var(--text)!important;box-shadow:0 8px 32px #000b!important;border-radius:10px!important}
+.leaflet-popup-tip{background:#07111e!important}
+.leaflet-popup-content{margin:0!important;padding:0!important}
+/* Map markers — must NOT be affected by tile filter */
+.leaflet-marker-pane,.leaflet-overlay-pane,.leaflet-shadow-pane,.leaflet-popup-pane,.leaflet-tooltip-pane,.leaflet-control-container{filter:none!important}
+
+/* Custom marker styles */
+.dm{background:var(--accent);border:2px solid #fff;border-radius:50%;width:28px;height:28px;display:flex;align-items:center;justify-content:center;font-size:14px;box-shadow:0 0 12px var(--accent);animation:dmPulse 1s infinite}
+.bm{background:#07111eee;border:2px solid var(--blue);border-radius:6px;padding:3px 8px;font-size:9px;font-weight:800;color:var(--text);white-space:nowrap;font-family:'Rajdhani',sans-serif;box-shadow:0 2px 10px #0007}
+.bm.hi{border-color:var(--red);color:var(--red);animation:blink 1s infinite}
+.bm.md{border-color:var(--accent);color:var(--accent)}
+.dis-pin{border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;border:2px solid;box-shadow:0 0 12px;animation:dmPulse 1.2s infinite}
+.srvc-tag{background:#07111eee;border:1.5px solid;border-radius:5px;padding:2px 7px;font-size:9px;font-weight:800;white-space:nowrap;font-family:'Rajdhani',sans-serif}
+.live-api-badge{position:absolute;bottom:8px;right:8px;z-index:450;display:flex;gap:5px}
+.labdg{font-size:8px;font-weight:700;padding:3px 8px;border-radius:5px;letter-spacing:.5px}
+
+/* ═══ ANALYTICS STATS ════════════════════════════════════════════ */
+.stat-big{text-align:center;padding:18px 12px}
+.stat-num{font-family:'Exo 2',sans-serif;font-size:32px;font-weight:900;display:block;line-height:1}
+.stat-lbl{color:var(--muted);font-size:9px;letter-spacing:1.5px;margin-top:5px;display:block}
+
+/* ═══ POPUP content ══════════════════════════════════════════════ */
+.mpop{font-family:'Rajdhani',sans-serif;background:#07111e;border-radius:9px;padding:13px;min-width:210px;color:var(--text)}
+.mpop b{display:block;font-size:13px;font-weight:800;margin-bottom:4px}
+.mpop-row{display:flex;justify-content:space-between;align-items:center;margin-top:5px;font-size:10px}
+.mpop-btn{display:inline-flex;align-items:center;gap:4px;background:#0d2237;border:1px solid var(--dim);border-radius:5px;padding:4px 9px;font-size:10px;font-weight:700;cursor:pointer;color:var(--cyan);margin-top:8px;font-family:'Rajdhani',sans-serif;transition:all .2s;width:100%;justify-content:center}
+.mpop-btn:hover{border-color:var(--cyan);background:#142d45}
+
+/* ═══ ANIMATIONS ═════════════════════════════════════════════════ */
+@keyframes orbF{0%,100%{transform:translate(0,0)}50%{transform:translate(28px,-18px)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes ping{75%,100%{transform:scale(2.2);opacity:0}}
+@keyframes scanLine{0%{top:-2px}100%{top:102%}}
+@keyframes fireFlicker{0%{opacity:.55;transform:scale(.97)}100%{opacity:1;transform:scale(1.06)}}
+@keyframes dmPulse{0%,100%{box-shadow:0 0 8px var(--accent)}50%{box-shadow:0 0 18px var(--accent)}}
+@keyframes chatPulse{0%,100%{box-shadow:0 4px 20px #3b82f688}50%{box-shadow:0 4px 30px #a855f788}}
+@keyframes typingDot{0%,80%{transform:scale(.8);opacity:.5}40%{transform:scale(1.2);opacity:1}}
+@keyframes toastIn{from{transform:translateX(410px);opacity:0}to{transform:translateX(0);opacity:1}}
+@keyframes shrink{from{width:100%}to{width:0}}
+@keyframes slideDown{from{transform:translateY(-8px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes modalPop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<!-- ═════════════════════════ LOGIN PAGE ═══════════════════════════ -->
+<div id="login-page">
+  <div class="lbg">
+    <div class="lbg-grid"></div>
+    <div class="lorb" style="width:320px;height:320px;background:#3b82f616;top:-80px;left:-80px"></div>
+    <div class="lorb" style="width:220px;height:220px;background:#f9731610;bottom:-40px;right:-40px;animation-delay:3.5s"></div>
+    <div class="lorb" style="width:140px;height:140px;background:#a855f70c;top:60%;left:55%;animation-delay:1.8s"></div>
+  </div>
+  <div class="lbox">
+    <div class="llogo">
+      <div class="llogo-ico">🚁</div>
+      <div><div class="llogo-name">MASTER DRONE</div><div class="llogo-sub">ADVANCED SURVEILLANCE v4.0</div></div>
+    </div>
+    <div class="ltabs">
+      <button class="ltab on" onclick="lTab('login',this)">🔐 LOGIN</button>
+      <button class="ltab" onclick="lTab('register',this)">📝 REGISTER</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div id="lf-login">
+      <div id="lerr" class="lerr"></div>
+      <div class="role-grid">
+        <div class="rbtn sel-admin" id="ra" onclick="selRole('admin')">
+          <span class="ric">🛡️</span>
+          <span class="rl" style="color:var(--red)">ADMIN</span>
+          <span class="rsub">Drone control · Reports</span>
+        </div>
+        <div class="rbtn" id="ru" onclick="selRole('user')">
+          <span class="ric">👤</span>
+          <span class="rl" style="color:var(--blue)">USER</span>
+          <span class="rsub">Report · Track status</span>
+        </div>
+      </div>
+      <div class="fg"><label class="fl">Username</label><input id="l-un" class="fi" placeholder="Enter your username"/></div>
+      <div class="fg"><label class="fl">Password</label><input id="l-pw" class="fi" type="password" placeholder="Enter your password" onkeydown="if(event.key==='Enter')doLogin()"/></div>
+      <button class="lbtn" onclick="doLogin()">🚀 LAUNCH SYSTEM</button>
+    </div>
+
+    <!-- REGISTER -->
+    <div id="lf-register" style="display:none">
+      <div id="rerr" class="lerr"></div>
+      <div id="rok" class="lsuccess">✅ Account created! Please login.</div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">Username *</label><input id="r-un" class="fi" placeholder="username"/></div>
+        <div class="fg"><label class="fl">Email *</label><input id="r-em" class="fi" type="email" placeholder="email@example.com"/></div>
+      </div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">Full Name</label><input id="r-fn" class="fi" placeholder="Full name"/></div>
+        <div class="fg"><label class="fl">Phone</label><input id="r-ph" class="fi" placeholder="+91 ..."/></div>
+      </div>
+      <div class="fr2">
+        <div class="fg"><label class="fl">Department</label><input id="r-dp" class="fi" placeholder="CSBS / EEE / ..."/></div>
+        <div class="fg"><label class="fl">Password *</label><input id="r-pw" class="fi" type="password" placeholder="Password"/></div>
+      </div>
+      <button class="lsub" onclick="doRegister()">📝 CREATE ACCOUNT</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════════════════ MAIN APP ═══════════════════════════ -->
+<div id="app">
+  <!-- NAVBAR -->
+  <div id="nav">
+    <div class="nav-logo">
+      <div class="nav-logo-ico">🚁</div>
+      <div><div class="nav-logo-txt">MASTER DRONE</div><div class="nav-logo-sub">AI CONTROL</div></div>
+    </div>
+    <div class="nav-sep"></div>
+    <div id="echip" class="emg-chip" style="display:none">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--red);display:inline-block"></span>
+      <span>EMERGENCY</span>
+    </div>
+    <div id="nav-tabs" style="display:flex;align-items:center"></div>
+    <div class="nav-r">
+      <span id="ws-badge" class="ws-badge ws-err">● OFFLINE</span>
+      <span id="clock" style="font-family:'Share Tech Mono',monospace;font-size:13px;color:#64748b;letter-spacing:1.5px">--:-- --</span>
+      <!-- Notification bell -->
+      <div class="notif-wrap">
+        <div class="notif-ico" id="notif-ico" onclick="toggleNotif()">🔔<div class="notif-badge" id="nbadge">0</div></div>
+      </div>
+      <!-- User pill -->
+      <div class="user-pill">
+        <div class="user-av" id="nav-av">👤</div>
+        <div><div class="user-name" id="nav-name">—</div><div class="user-role" id="nav-role">USER</div></div>
+      </div>
+      <!-- Logout icon -->
+      <div class="logout-ico" onclick="doLogout()" title="Logout">⬅</div>
+      <!-- SOS -->
+      <button class="sos-btn" id="sos-btn" onclick="trigSOS()">⚡ SOS</button>
+    </div>
+  </div>
+
+  <!-- NOTIFICATION PANEL -->
+  <div id="notif-panel" style="position:absolute;top:66px;right:14px;z-index:600;width:340px;background:var(--panel);border:1px solid var(--dim);border-radius:13px;box-shadow:0 8px 32px #000b;display:none;overflow:hidden;max-height:520px">
+    <div class="np-hdr">
+      <span style="font-weight:800;font-size:12px;letter-spacing:1px">🔔 NOTIFICATIONS</span>
+      <button onclick="markRead()" style="background:none;border:none;color:var(--cyan);cursor:pointer;font-size:10px;font-weight:700">Mark all read</button>
+    </div>
+    <div id="notif-list" style="overflow-y:auto;max-height:440px"></div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- ── OVERVIEW TAB (Map + Sidebar) ── -->
+    <div id="tab-overview" class="tp" style="flex-direction:column;overflow:hidden">
+      <!-- Drone Sidebar + Map -->
+      <div style="display:flex;flex:1;min-height:0">
+        <div class="sbar" style="width:228px">
+          <div class="stit">DRONE CONTROL</div>
+          <div class="c">
+            <div style="display:flex;justify-content:space-between;align-items:center"><span class="lbl">BATTERY</span><span id="b-pct" class="va">--%</span></div>
+            <div class="bbar"><div id="b-fill" class="bfil" style="width:87%"></div></div>
+            <div style="font-size:9px;color:var(--muted);margin-top:4px;font-family:'Share Tech Mono',monospace">ETA <span id="b-eta">--</span>m · <span id="b-tmp">--</span>°C · <span id="b-st">OK</span></div>
+          </div>
+          <div class="c">
+            <div class="lbl" style="margin-bottom:8px">TELEMETRY</div>
+            <div class="divrow"><span class="lbl">SPEED</span><span id="t-spd" class="va">--</span></div>
+            <div class="divrow"><span class="lbl">ALTITUDE</span><span id="t-alt" class="vc">--</span></div>
+            <div class="divrow"><span class="lbl">HEADING</span><span id="t-hdg" class="val">--</span></div>
+            <div class="divrow"><span class="lbl">DIST</span><span id="t-dst" class="vg">--</span></div>
+            <div class="divrow"><span class="lbl">MODE</span><span id="t-mode" class="va">--</span></div>
+          </div>
+          <div class="c">
+            <div class="lbl" style="margin-bottom:8px">13 ALGORITHMS</div>
+            <div class="divrow"><span style="font-size:9px;color:#3a546e">PID err</span><span id="a-pid" style="font-size:9px;color:var(--cyan);font-family:'Share Tech Mono',monospace">--</span></div>
+            <div class="divrow"><span style="font-size:9px;color:#3a546e">Kalman K</span><span id="a-kal" style="font-size:9px;color:var(--green);font-family:'Share Tech Mono',monospace">--</span></div>
+            <div class="divrow"><span style="font-size:9px;color:#3a546e">SLAM %</span><span id="a-sl" style="font-size:9px;color:var(--cyan);font-family:'Share Tech Mono',monospace">--</span></div>
+            <div class="divrow"><span style="font-size:9px;color:#3a546e">YOLO</span><span id="a-yo" style="font-size:9px;font-family:'Share Tech Mono',monospace">--</span></div>
+            <div class="divrow"><span style="font-size:9px;color:#3a546e">MPC cost</span><span id="a-mp" style="font-size:9px;color:var(--accent);font-family:'Share Tech Mono',monospace">--</span></div>
+            <div class="divrow"><span style="font-size:9px;color:#3a546e">Q-Learn</span><span id="a-rl" style="font-size:9px;color:var(--yellow);font-family:'Share Tech Mono',monospace">--</span></div>
+            <div class="divrow"><span style="font-size:9px;color:#3a546e">VFH</span><span id="a-vfh" style="font-size:9px;color:var(--green);font-family:'Share Tech Mono',monospace">CLEAR</span></div>
+          </div>
+          <div class="c">
+            <div class="lbl" style="margin-bottom:7px">EMERGENCY</div>
+            <div style="display:flex;gap:5px">
+              <button id="e-off" onclick="setEmg(false)" style="flex:1;background:var(--card2);border:1px solid #6b7280;color:#94a3b8;border-radius:6px;padding:7px 0;font-weight:700;font-size:11px;cursor:pointer;transition:all .2s">OFF</button>
+              <button id="e-on"  onclick="setEmg(true)"  style="flex:1;background:#7f1d1d;border:1px solid var(--red);color:var(--red);border-radius:6px;padding:7px 0;font-weight:700;font-size:11px;cursor:pointer;transition:all .2s">ON</button>
+            </div>
+          </div>
+          <!-- Block status mini -->
+          <div class="c">
+            <div class="lbl" style="margin-bottom:7px">BLOCKS</div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:10px">💻 CSBS</span><span class="rh">HIGH RISK</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:10px">⚡ EEE</span><span class="rm">MEDIUM</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:10px">🤖 AI&DS</span><span class="rl">LOW RISK</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:10px">🧠 AI&ML</span><span class="rl">LOW RISK</span></div>
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
+            <button class="fbtn" onclick="dCmd({action:'return_home'})"><span style="font-size:14px">🏠</span>RTH</button>
+            <button class="fbtn" onclick="dCmd({action:'replan'})"><span style="font-size:14px">🔄</span>REPLAN</button>
+            <button class="fbtn" onclick="dCmd({action:'set_target',node:'csbs'})"><span style="font-size:14px">🎯</span>→CSBS</button>
+            <button class="fbtn" onclick="dCmd({action:'trigger_alert'})"><span style="font-size:14px">🔔</span>ALERT</button>
+          </div>
+        </div>
+
+        <!-- MAP AREA -->
+        <div style="flex:1;position:relative">
+          <div id="main-map" style="width:100%;height:100%"></div>
+
+          <!-- MAP TOOLBAR -->
+          <div id="map-toolbar">
+            <div class="map-search-wrap">
+              <input id="map-search" placeholder="🔍  Search any place in India..." onkeydown="if(event.key==='Enter')geoSearch()"/>
+              <button class="map-tbtn" onclick="geoSearch()">🔍</button>
+            </div>
+            <div class="map-sep"></div>
+            <button class="map-tbtn" id="btn-thermal" onclick="toggleThermal()">🌡️ THERMAL</button>
+            <button class="map-tbtn" id="btn-srvc" onclick="toggleServices()">🚑 SERVICES</button>
+            <div class="map-sep"></div>
+            <div class="map-live-badge"><div class="map-live-dot"></div>LIVE API</div>
+          </div>
+
+          <!-- Live API counter badges -->
+          <div style="position:absolute;bottom:10px;right:10px;z-index:450;display:flex;gap:5px">
+            <div id="usgs-badge" style="display:none;background:#7f1d1dcc;border:1px solid var(--red);border-radius:6px;padding:4px 9px;font-size:9px;font-weight:700;color:var(--red);backdrop-filter:blur(8px)">🌋 USGS LIVE: <span id="usgs-cnt">0</span></div>
+            <div id="wx-badge" style="display:none;background:#1e3a5fcc;border:1px solid var(--blue);border-radius:6px;padding:4px 9px;font-size:9px;font-weight:700;color:var(--blue);backdrop-filter:blur(8px)">🌦️ WEATHER: <span id="wx-cnt">0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── REPORTS TAB ── -->
+    <div id="tab-reports" class="tp" style="flex-direction:column;overflow:hidden">
+      <div style="padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-shrink:0">
+        <span style="font-weight:800;font-size:14px;letter-spacing:1px">📋 EMERGENCY REPORTS</span>
+        <div style="display:flex;gap:6px;margin-left:auto;flex-wrap:wrap">
+          <button class="fbtn" style="padding:5px 12px;flex-direction:row;gap:5px;font-size:10px" onclick="loadComplaints()">🔄 Refresh</button>
+          <select class="fsel" id="cf-status" onchange="loadComplaints()" style="width:130px;padding:6px 10px;font-size:10px">
+            <option value="">All Status</option>
+            <option value="pending">⏳ Pending</option>
+            <option value="acknowledged">👁️ Acknowledged</option>
+            <option value="in_progress">🚀 In Progress</option>
+            <option value="resolved">✅ Resolved</option>
+          </select>
+          <select class="fsel" id="cf-type" onchange="loadComplaints()" style="width:110px;padding:6px 10px;font-size:10px">
+            <option value="">All Types</option>
+            <option value="fire">🔥 Fire</option>
+            <option value="flood">🌊 Flood</option>
+            <option value="accident">🚗 Accident</option>
+            <option value="medical">🏥 Medical</option>
+            <option value="security">🛡️ Security</option>
+            <option value="other">📌 Other</option>
+          </select>
+        </div>
+      </div>
+      <div id="comp-stats-row" style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;padding:12px 16px;border-bottom:1px solid var(--border);flex-shrink:0"></div>
+      <div style="flex:1;overflow-y:auto;padding:10px 16px">
+        <div class="tblhdr" style="grid-template-columns:32px 1fr 90px 90px 82px 82px 110px">#<span>REPORT</span><span>TYPE</span><span>PRIORITY</span><span>STATUS</span><span>DRONE</span><span>TIME</span></div>
+        <div id="comp-list"></div>
+      </div>
+    </div>
+
+    <!-- ── ANALYTICS TAB ── -->
+    <div id="tab-analytics" class="tp" style="flex-direction:column;overflow-y:auto;padding:15px;gap:13px">
+      <div style="font-weight:800;font-size:14px;letter-spacing:1px">📊 ANALYTICS DASHBOARD</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:11px" id="an-stats"></div>
+      <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:11px">
+        <div class="c"><div style="font-weight:800;font-size:10px;letter-spacing:2px;color:var(--cyan);margin-bottom:10px">REPORTS BY TYPE</div><div id="an-types" style="display:flex;flex-wrap:wrap;gap:7px"></div></div>
+        <div class="c"><div style="font-weight:800;font-size:10px;letter-spacing:2px;color:var(--cyan);margin-bottom:10px">ALGORITHM HEALTH</div><div id="an-algos" style="display:flex;flex-direction:column;gap:6px"></div></div>
+      </div>
+      <div class="c"><div style="font-weight:800;font-size:10px;letter-spacing:2px;color:var(--cyan);margin-bottom:10px">DRONE FLEET STATUS</div><div id="an-fleet" style="display:grid;grid-template-columns:repeat(5,1fr);gap:9px"></div></div>
+    </div>
+
+    <!-- ── USERS TAB (admin) ── -->
+    <div id="tab-users" class="tp" style="flex-direction:column;overflow:hidden">
+      <div style="padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+        <span style="font-weight:800;font-size:14px;letter-spacing:1px">👥 USER MANAGEMENT</span>
+        <button class="fbtn" style="padding:5px 12px;flex-direction:row;gap:5px;font-size:10px" onclick="loadUsers()">🔄 Refresh</button>
+      </div>
+      <div style="flex:1;overflow-y:auto;padding:10px 16px">
+        <div class="tblhdr" style="grid-template-columns:36px 1fr 140px 90px 80px 110px"><span></span><span>USER</span><span>DEPT</span><span>ROLE</span><span>REPORTS</span><span>JOINED</span></div>
+        <div id="users-list"></div>
+      </div>
+    </div>
+
+    <!-- ── REPORT EMERGENCY (user) ── -->
+    <div id="tab-report" class="tp" style="justify-content:center;align-items:flex-start;overflow-y:auto;padding:22px">
+      <div style="max-width:600px;width:100%;display:flex;flex-direction:column;gap:15px">
+        <div style="text-align:center">
+          <div style="font-size:38px;margin-bottom:8px">🆘</div>
+          <div style="font-family:'Exo 2',sans-serif;font-size:20px;font-weight:800;letter-spacing:1px">EMERGENCY REPORT</div>
+          <div style="color:var(--muted);font-size:11px;margin-top:4px">Your report is sent instantly to admin. A drone may be dispatched.</div>
+        </div>
+        <div class="c">
+          <div class="lbl" style="margin-bottom:10px">EMERGENCY TYPE *</div>
+          <div class="type-grid" id="type-grid">
+            <div class="type-btn" onclick="selType('fire',this)"><span class="type-ico">🔥</span><span class="type-lbl">FIRE</span></div>
+            <div class="type-btn" onclick="selType('flood',this)"><span class="type-ico">🌊</span><span class="type-lbl">FLOOD</span></div>
+            <div class="type-btn" onclick="selType('accident',this)"><span class="type-ico">🚗</span><span class="type-lbl">ACCIDENT</span></div>
+            <div class="type-btn" onclick="selType('medical',this)"><span class="type-ico">🏥</span><span class="type-lbl">MEDICAL</span></div>
+            <div class="type-btn" onclick="selType('security',this)"><span class="type-ico">🛡️</span><span class="type-lbl">SECURITY</span></div>
+            <div class="type-btn" onclick="selType('infrastructure',this)"><span class="type-ico">⚡</span><span class="type-lbl">INFRA</span></div>
+            <div class="type-btn sel" id="type-other" onclick="selType('other',this)"><span class="type-ico">📌</span><span class="type-lbl">OTHER</span></div>
+          </div>
+          <input type="hidden" id="rep-type" value="other"/>
+        </div>
+        <div class="c">
+          <div class="fg" style="margin-bottom:13px"><label class="fl" style="display:block;margin-bottom:6px">TITLE / BRIEF *</label><input id="rep-title" class="fi2" placeholder="e.g. Fire in CSBS Block ground floor"/></div>
+          <div class="fg" style="margin-bottom:13px"><label class="fl" style="display:block;margin-bottom:6px">DETAILED DESCRIPTION *</label><textarea id="rep-desc" class="fta" placeholder="Describe the emergency — what you see, injuries, people affected..."></textarea></div>
+          <div class="fr2">
+            <div class="fg"><label class="fl" style="display:block;margin-bottom:6px">LOCATION</label><input id="rep-loc" class="fi2" placeholder="Block, Floor, Room..."/></div>
+            <div class="fg"><label class="fl" style="display:block;margin-bottom:6px">PRIORITY</label>
+              <select id="rep-prio" class="fsel">
+                <option value="low">🟢 Low</option>
+                <option value="medium" selected>🟡 Medium</option>
+                <option value="high">🟠 High</option>
+                <option value="critical">🔴 Critical</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <button class="emg-btn" onclick="submitReport()">🚨 SUBMIT EMERGENCY REPORT</button>
+        <div id="rep-ok" style="display:none;background:#22c55e12;border:1px solid #22c55e40;border-radius:9px;padding:13px;text-align:center;color:var(--green);font-weight:700">✅ Report submitted! Admin has been notified immediately.</div>
+      </div>
+    </div>
+
+    <!-- ── MY REPORTS (user) ── -->
+    <div id="tab-myreports" class="tp" style="flex-direction:column;overflow:hidden">
+      <div style="padding:13px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;flex-shrink:0">
+        <span style="font-weight:800;font-size:14px;letter-spacing:1px">📋 MY REPORTS</span>
+        <button class="fbtn" style="padding:5px 12px;flex-direction:row;gap:5px;font-size:10px" onclick="loadMyReports()">🔄 Refresh</button>
+      </div>
+      <div id="my-reports" style="flex:1;overflow-y:auto;padding:12px 16px;display:flex;flex-direction:column;gap:10px"></div>
+    </div>
+
+    <!-- ── STATUS (user) ── -->
+    <div id="tab-status" class="tp" style="flex-direction:column;overflow-y:auto;padding:14px;gap:11px">
+      <div style="font-weight:800;font-size:14px;letter-spacing:1px">🚁 DRONE STATUS</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
+        <div class="c" style="text-align:center"><div style="font-size:28px;margin-bottom:5px">🔋</div><div class="lbl">Battery</div><div id="us-bat" class="va" style="font-size:18px;margin-top:4px">--%</div></div>
+        <div class="c" style="text-align:center"><div style="font-size:28px;margin-bottom:5px">🎯</div><div class="lbl">Altitude</div><div id="us-alt" class="vc" style="font-size:18px;margin-top:4px">-- ft</div></div>
+        <div class="c" style="text-align:center"><div style="font-size:28px;margin-bottom:5px">⚡</div><div class="lbl">Speed</div><div id="us-spd" class="vg" style="font-size:18px;margin-top:4px">-- mph</div></div>
+      </div>
+      <div class="c"><div class="lbl" style="margin-bottom:8px">FLEET</div><div id="fleet-wrap" style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px"></div></div>
+      <div class="c">
+        <div class="lbl" style="margin-bottom:8px">CAMPUS BLOCKS</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:7px">
+          <div class="cs" style="border-color:#ef444444;animation:blink 2s infinite;text-align:center"><div style="font-size:15px;margin-bottom:3px">💻</div><div style="font-size:10px;font-weight:700;margin-bottom:3px">CSBS</div><span class="rh">HIGH RISK</span></div>
+          <div class="cs" style="text-align:center"><div style="font-size:15px;margin-bottom:3px">⚡</div><div style="font-size:10px;font-weight:700;margin-bottom:3px">EEE</div><span class="rm">MEDIUM</span></div>
+          <div class="cs" style="text-align:center"><div style="font-size:15px;margin-bottom:3px">🤖</div><div style="font-size:10px;font-weight:700;margin-bottom:3px">AI&DS</div><span class="rl">LOW</span></div>
+          <div class="cs" style="text-align:center"><div style="font-size:15px;margin-bottom:3px">🧠</div><div style="font-size:10px;font-weight:700;margin-bottom:3px">AI&ML</div><span class="rl">LOW</span></div>
+          <div class="cs" style="text-align:center"><div style="font-size:15px;margin-bottom:3px">🏛️</div><div style="font-size:10px;font-weight:700;margin-bottom:3px">Admin</div><span class="rl">LOW</span></div>
+          <div class="cs" style="text-align:center"><div style="font-size:15px;margin-bottom:3px">🎭</div><div style="font-size:10px;font-weight:700;margin-bottom:3px">Audi</div><span class="rl">LOW</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+
+  <!-- COMPLAINT DETAIL MODAL -->
+  <div id="comp-modal" style="display:none" class="moverlay" onclick="if(event.target===this)closeM('comp-modal')">
+    <div class="mbox">
+      <div class="mhdr"><span class="mttl">📋 Complaint Details</span><button class="mcls" onclick="closeM('comp-modal')">✕</button></div>
+      <div id="comp-modal-body"></div>
+    </div>
+  </div>
+  <!-- SOS Modal -->
+  <div id="sos-modal" style="display:none" class="moverlay" onclick="if(event.target===this)closeM('sos-modal')">
+    <div class="mbox" style="text-align:center;max-width:400px">
+      <div style="font-size:52px;margin-bottom:14px;animation:dmPulse 1s infinite">🆘</div>
+      <div style="font-size:26px;font-weight:800;color:var(--red);letter-spacing:3px;margin-bottom:8px">SOS ACTIVATED</div>
+      <div style="color:#fca5a5;font-size:13px;margin-bottom:6px">Emergency services have been notified.</div>
+      <div style="font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:20px" id="sos-coords">GPS: --</div>
+      <button class="sub-btn" style="max-width:200px;margin:0 auto" onclick="closeM('sos-modal')">DISMISS</button>
+    </div>
+  </div>
+</div>
+
+<!-- CHATBOT -->
+<button id="chat-fab" onclick="toggleChat()">🤖</button>
+<div id="chat-box">
+  <div class="chat-hdr">
+    <div class="chat-av">🤖</div>
+    <div><div style="font-weight:800;font-size:12px">DroneAI Assistant</div><div style="font-size:9px;color:var(--green)">● Online · Powered by Claude AI</div></div>
+    <button onclick="toggleChat()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;margin-left:auto">✕</button>
+  </div>
+  <div id="chat-msgs" class="chat-msgs">
+    <div class="cbub bot">👋 Hello! I'm <strong>DroneAI Assistant</strong>.<br>I can help with emergency protocols, drone status, algorithms, and campus safety.<br><br>Type your question below!</div>
+  </div>
+  <div id="typing" class="typing"><div class="tdot"></div><div class="tdot"></div><div class="tdot"></div></div>
+  <div class="chat-inp-row">
+    <input id="chat-inp" class="chat-inp" placeholder="Ask anything about the drone system..." onkeydown="if(event.key==='Enter')sendChat()"/>
+    <button class="chat-send" onclick="sendChat()">➤</button>
+  </div>
+</div>
+
+<!-- TOAST ZONE -->
+<div id="toasts"></div>
+
+<script>
+'use strict';
+// ═══════════════════════════════════════════════════════════════
+// CONFIGURATION
+// ═══════════════════════════════════════════════════════════════
+const API='http://localhost:8000';
+const WS_URL='ws://localhost:8000/ws';
+const ICO={fire:'🔥',flood:'🌊',accident:'🚗',medical:'🏥',security:'🛡️',infrastructure:'⚡',other:'📌'};
+const FLEET=[
+  {id:'DHMR-3200',loc:'CSBS Block', st:'EMERGENCY',bat:67,task:'Fire Response'},
+  {id:'DHMR-3201',loc:'EEE Block',  st:'ACTIVE',   bat:82,task:'Thermal Scan'},
+  {id:'DHMR-3202',loc:'Ground',     st:'ACTIVE',   bat:91,task:'Patrol'},
+  {id:'DHMR-3203',loc:'Hangar',     st:'IDLE',     bat:100,task:'Standby'},
+  {id:'DHMR-3204',loc:'Admin',      st:'ACTIVE',   bat:74,task:'Surveillance'},
+];
+const CAMPUS_NODES={
+  hangar:   [11.0203,76.9598], admin:[11.0196,76.9538],
+  csbs:     [11.0153,76.9568], eee:  [11.0173,76.9583],
+  ai_ds:    [11.0148,76.9543], ground:[11.0168,76.9558],
+};
+
+// ─── STATE ──────────────────────────────────────────────────────
+let token='', role='', username='', avatar='👤', fullName='';
+let ws=null, wsRetries=0, emergActive=true;
+let mainMap=null, droneMarker=null, searchMarker=null;
+let thermalOn=false, servicesOn=false;
+let liveApiLayers={usgs:[], weather:[], services:[]};
+let chatSession=Date.now().toString();
+let simTimer=null, simTick=0;
+let notifOpen=false, selectedType='other';
+let liveApiTimer=null;
+
+// ─── HELPERS ────────────────────────────────────────────────────
+const $=id=>document.getElementById(id);
+const sv=(id,v)=>{const e=$(id);if(e)e.textContent=v};
+const sh=(id,d='block')=>{const e=$(id);if(e)e.style.display=d};
+const hi=id=>{const e=$(id);if(e)e.style.display='none'};
+const api=async(path,method='GET',body=null)=>{
+  const opts={method,headers:{'Content-Type':'application/json','Authorization':'Bearer '+token}};
+  if(body) opts.body=JSON.stringify(body);
+  const r=await fetch(API+path,opts);
+  if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error(e.detail||'Request failed');}
+  return r.json();
+};
+function relTime(d){if(!d)return'--';const s=Math.floor((Date.now()-new Date(d))/1000);if(s<60)return s+'s ago';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago';}
+
+// ═══════════════════════════════════════════════════════════════
+// CLOCK
+// ═══════════════════════════════════════════════════════════════
+function tickClock(){
+  $('clock').textContent=new Date().toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:true});
+}
+setInterval(tickClock,1000); tickClock();
+
+// ═══════════════════════════════════════════════════════════════
+// LOGIN / REGISTER
+// ═══════════════════════════════════════════════════════════════
+let selRole_='admin';
+function lTab(t,btn){
+  document.querySelectorAll('.ltab').forEach(b=>b.classList.remove('on')); btn.classList.add('on');
+  sh('lf-login',t==='login'?'block':'none'); sh('lf-register',t==='register'?'block':'none');
+}
+function selRole(r){
+  selRole_=r;
+  $('ra').className='rbtn'+(r==='admin'?' sel-admin':'');
+  $('ru').className='rbtn'+(r==='user'?' sel-user':'');
+}
+async function doLogin(){
+  const un=$('l-un').value.trim(), pw=$('l-pw').value.trim();
+  if(!un||!pw){showErr('lerr','Enter username and password');return;}
+  try{
+    const res=await api('/api/auth/login','POST',{username:un,password:pw});
+    token=res.token; role=res.role; username=res.username; avatar=res.avatar||'👤'; fullName=res.full_name||un;
+    sessionStorage.setItem('md_t',token); sessionStorage.setItem('md_r',role);
+    sessionStorage.setItem('md_u',username); sessionStorage.setItem('md_a',avatar); sessionStorage.setItem('md_f',fullName);
+    hi('login-page'); sh('app','flex'); $('app').style.display='flex'; initApp();
+  }catch(e){showErr('lerr',e.message);}
+}
+async function doRegister(){
+  hi('rerr'); hi('rok');
+  const un=$('r-un').value.trim(), em=$('r-em').value.trim(), pw=$('r-pw').value.trim();
+  if(!un||!em||!pw){showErr('rerr','Username, email, and password required');return;}
+  try{
+    await api('/api/auth/register','POST',{username:un,email:em,password:pw,full_name:$('r-fn').value,phone:$('r-ph').value,department:$('r-dp').value});
+    sh('rok'); setTimeout(()=>{lTab('login',document.querySelector('.ltab'));},1800);
+  }catch(e){showErr('rerr',e.message);}
+}
+function showErr(id,msg){const e=$(id); if(e){e.textContent='⚠️ '+msg; e.style.display='block';}}
+async function doLogout(){
+  sessionStorage.clear(); try{await api('/api/auth/logout','POST');}catch{}
+  token=''; role=''; ws&&ws.close(); clearInterval(simTimer); clearInterval(liveApiTimer);
+  hi('app'); sh('login-page');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// APP INIT
+// ═══════════════════════════════════════════════════════════════
+function initApp(){
+  sv('nav-name',fullName); sv('nav-role',role.toUpperCase()); $('nav-av').textContent=avatar;
+  buildTabs(); connectWS(); sh('chat-fab');
+  if(role==='admin'){setEmg(true);}
+  fetchNotifCount(); setInterval(fetchNotifCount,30000);
+  toast('success','🚀 Welcome '+fullName,'System online · 13 algorithms active','',5000);
+  setTimeout(()=>toast('emergency','🔥 CSBS Block Fire','YOLO v8 confirmed thermal anomaly. DHMR-3200 dispatched via A* route.','YOLO + A* + MPC',0),3200);
+}
+
+// ─── NAV TABS ────────────────────────────────────────────────────
+const ADMIN_TABS=[
+  {id:'overview', ico:'📡',lbl:'OVERVIEW'},
+  {id:'reports',  ico:'📋',lbl:'REPORTS'},
+  {id:'analytics',ico:'📊',lbl:'ANALYTICS'},
+  {id:'users',    ico:'👥',lbl:'USERS'},
+];
+const USER_TABS=[
+  {id:'report',    ico:'🆘',lbl:'REPORT'},
+  {id:'myreports', ico:'📋',lbl:'MY REPORTS'},
+  {id:'status',    ico:'🚁',lbl:'STATUS'},
+];
+function buildTabs(){
+  const tabs=role==='admin'?ADMIN_TABS:USER_TABS;
+  $('nav-tabs').innerHTML=tabs.map((t,i)=>
+    `<button class="nb${i===0?' on':''}" onclick="sw('${t.id}',this)">
+      <span class="nb-ico">${t.ico}</span>
+      <span class="nb-lbl">${t.lbl}</span>
+    </button>`).join('');
+  showTab(tabs[0].id);
+}
+function sw(id,btn){
+  document.querySelectorAll('.nb').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on'); showTab(id);
+}
+function showTab(id){
+  document.querySelectorAll('.tp').forEach(p=>p.classList.remove('on'));
+  const t=$('tab-'+id); if(t) t.classList.add('on');
+  if(id==='overview'&&!mainMap) setTimeout(initMap,80);
+  if(id==='reports')   loadComplaints();
+  if(id==='analytics') loadAnalytics();
+  if(id==='users')     loadUsers();
+  if(id==='myreports') loadMyReports();
+  if(id==='status')    renderFleet();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// WEBSOCKET
+// ═══════════════════════════════════════════════════════════════
+function connectWS(){
+  try{
+    ws=new WebSocket(WS_URL+'?token='+token);
+    ws.onopen=()=>{$('ws-badge').textContent='● LIVE';$('ws-badge').className='ws-badge ws-ok';wsRetries=0;clearInterval(simTimer);simTimer=null;};
+    ws.onmessage=e=>{try{const m=JSON.parse(e.data);if(m.type==='state')applyState(m);else if(m.type==='notification')handleNotif(m.data);}catch{}};
+    ws.onclose=()=>{$('ws-badge').textContent='● DEMO';$('ws-badge').className='ws-badge ws-err';if(wsRetries++<5)setTimeout(connectWS,3000);else startSim();};
+    ws.onerror=()=>ws.close();
+  }catch{startSim();}
+}
+function dCmd(c){if(ws&&ws.readyState===1)ws.send(JSON.stringify(c));}
+
+// ─── SIMULATION FALLBACK ──────────────────────────────────────
+function startSim(){
+  if(simTimer)return;
+  simTimer=setInterval(()=>{
+    simTick++; const a=simTick*.012;
+    const lat=11.0168+.003*Math.cos(a), lng=76.9558+.004*Math.sin(a);
+    const bat=Math.max(10,87-simTick*.006);
+    applyState({type:'state',tick:simTick,drone:{lat,lng,alt_ft:148+Math.random()*4,spd_mph:22+Math.random()*4,hdg:(a*57.3)%360,mode:'patrol',emergency:emergActive,total_dist_m:simTick*11},
+      battery:{level:bat,eta_min:bat*.5,temp_c:28.4,status:bat<20?'CRITICAL':bat<30?'LOW':'OK'},
+      kalman:{K:.74},slam:{quality:Math.min(100,simTick*.5)},
+      yolo:{fire:emergActive&&Math.random()<.12,count:Math.floor(Math.random()*4)},
+      pid:{error:(Math.random()-.5)*.4},mpc:{cost:4.82+Math.random()},
+      vfh:{near:false},rl:{action:['patrol','investigate','emergency_response'][simTick%3]},alerts:[]});
+  },1000);
+}
+
+// ─── STATE APPLICATION ────────────────────────────────────────
+function applyState(s){
+  const d=s.drone,b=s.battery,pid=s.pid,kal=s.kalman,sl=s.slam,yo=s.yolo,mp=s.mpc,vfh=s.vfh,rl=s.rl;
+  if(b){
+    const p=b.level||0; const col=p>50?'var(--accent)':p>20?'var(--yellow)':'var(--red)';
+    const f=$('b-fill'); if(f){f.style.width=p+'%';f.style.background=col;}
+    sv('b-pct',p.toFixed(1)+'%'); sv('b-eta',(b.eta_min||0).toFixed(0)); sv('b-tmp',(b.temp_c||28).toFixed(1)); sv('b-st',b.status||'OK');
+    sv('us-bat',p.toFixed(1)+'%');
+  }
+  if(d){
+    sv('t-spd',(d.spd_mph||0).toFixed(1)+' mph'); sv('t-alt',(d.alt_ft||0).toFixed(0)+' ft');
+    sv('t-hdg',(d.hdg||0).toFixed(0)+'°'); sv('t-dst',(d.total_dist_m||0).toFixed(0)+' m');
+    sv('t-mode',(d.mode||'patrol').toUpperCase());
+    sv('us-alt',(d.alt_ft||0).toFixed(0)+' ft'); sv('us-spd',(d.spd_mph||0).toFixed(1)+' mph');
+    if(d.lat&&d.lng&&droneMarker) droneMarker.setLatLng([d.lat,d.lng]);
+    const fs=yo?.fire&&emergActive;
+    [$('fire-ov')].forEach(e=>{if(e)e.style.display=fs?'block':'none'});
+  }
+  if(pid) sv('a-pid',(pid.error||0).toFixed(5));
+  if(kal) sv('a-kal',(kal.K||0).toFixed(4));
+  if(sl)  sv('a-sl',(sl.quality||0).toFixed(0)+'%');
+  if(yo){const yo_e=$('a-yo');if(yo_e){yo_e.textContent=yo.fire?'🔥 FIRE':'✅ CLEAR';yo_e.style.color=yo.fire?'var(--red)':'var(--green)';}}
+  if(mp)  sv('a-mp',(mp.cost||0).toFixed(4));
+  if(rl)  sv('a-rl',(rl.action||'patrol').toUpperCase().substring(0,12));
+  if(vfh){const ve=$('a-vfh');if(ve){ve.textContent=vfh.near?'⚠️ AVOID':'CLEAR';ve.style.color=vfh.near?'var(--red)':'var(--green)';}}
+  (s.alerts||[]).forEach(a=>toast(a.type,a.title,a.msg||a.message,a.algo,8000));
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LEAFLET MAP — Full-colour OSM
+// ═══════════════════════════════════════════════════════════════
+function initMap(){
+  if(mainMap)return;
+  mainMap=L.map('main-map',{zoomControl:true,attributionControl:true}).setView([11.0168,76.9558],15);
+  // Full-colour OSM (no dark filter)
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(mainMap);
+
+  // Campus block markers
+  const blkData={hangar:['🚁 Hangar','low'],admin:['🏛️ Admin','low'],csbs:['💻 CSBS 🔥','high'],
+    eee:['⚡ EEE','medium'],ai_ds:['🤖 AI&DS','low'],ground:['🏟️ Ground','low']};
+  Object.entries(CAMPUS_NODES).forEach(([n,[lat,lng]])=>{
+    const [lbl,risk]=blkData[n]||[n,'low'];
+    const cls=risk==='high'?'hi':risk==='medium'?'md':'';
+    L.marker([lat,lng],{icon:L.divIcon({className:'',html:`<div class="bm ${cls}">${lbl}</div>`,iconSize:[null,null],iconAnchor:[0,0]})})
+      .addTo(mainMap).bindPopup(`<div class="mpop"><b>${lbl.replace(/🔥/,'')}</b><div class="mpop-row"><span>Risk</span><span style="color:${risk==='high'?'#ef4444':risk==='medium'?'#f97316':'#22c55e'};font-weight:700">${risk.toUpperCase()}</span></div><button class="mpop-btn" onclick="findNearby(${lat},${lng},'${n}')">🔍 NEARBY SERVICES</button></div>`,{maxWidth:230});
+  });
+
+  // Patrol route
+  const wps=Object.values(CAMPUS_NODES).concat([CAMPUS_NODES.hangar]);
+  L.polyline(wps,{color:'#3b82f6',weight:2,dashArray:'8 4',opacity:.8}).addTo(mainMap);
+
+  // CSBS fire zone
+  L.circle([11.0153,76.9568],{color:'#ef4444',fillColor:'#ef444420',fillOpacity:.5,radius:90,weight:2}).addTo(mainMap);
+
+  // Obstacles
+  [[11.0165,76.9562],[11.0175,76.9548]].forEach(p=>{
+    L.marker(p,{icon:L.divIcon({className:'',html:'<div style="background:#7f1d1daa;border:2px solid #ef4444;border-radius:4px;padding:1px 5px;font-size:9px;font-weight:700;color:#ef4444;white-space:nowrap">⛔ OBS</div>',iconSize:[null,null],iconAnchor:[0,0]})})
+      .addTo(mainMap);
+  });
+
+  // Drone marker
+  droneMarker=L.marker([11.0203,76.9598],{icon:L.divIcon({className:'',html:'<div class="dm">🚁</div>',iconSize:[28,28],iconAnchor:[14,14]})})
+    .addTo(mainMap).bindPopup('<div class="mpop"><b>🚁 DHMR-3200</b><div class="mpop-row"><span>Status</span><span style="color:#ef4444;font-weight:700">EMERGENCY</span></div><div class="mpop-row"><span>Altitude</span><span>185 ft</span></div></div>',{maxWidth:200});
+
+  // Load live APIs after map ready
+  setTimeout(loadLiveAPIs,500);
+  liveApiTimer=setInterval(loadLiveAPIs,300000); // refresh every 5 min
+}
+
+// ═══════════════════════════════════════════════════════════════
+// MAP SEARCH — Nominatim geocoding
+// ═══════════════════════════════════════════════════════════════
+async function geoSearch(){
+  const q=$('map-search').value.trim(); if(!q) return;
+  try{
+    const r=await fetch(`https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(q)}&countrycodes=in&format=json&limit=1`,{headers:{'User-Agent':'MasterDroneApp/4.0'}});
+    const data=await r.json();
+    if(!data.length){toast('warning','Not Found',`"${q}" not found in India.`,'',4000);return;}
+    const {lat,lon,display_name}=data[0];
+    if(searchMarker) mainMap.removeLayer(searchMarker);
+    searchMarker=L.marker([+lat,+lon],{icon:L.divIcon({className:'',html:'<div style="background:#a855f7;border:2px solid #fff;border-radius:50%;width:22px;height:22px;display:flex;align-items:center;justify-content:center;font-size:12px;box-shadow:0 0 10px #a855f7">📍</div>',iconSize:[22,22],iconAnchor:[11,22]})})
+      .addTo(mainMap).bindPopup(`<div class="mpop"><b>📍 ${q}</b><div style="font-size:9px;color:#94a3b8;margin-top:4px">${display_name.substring(0,80)}</div><button class="mpop-btn" onclick="findNearby(${lat},${lon},'search')">🔍 NEARBY SERVICES</button></div>`,{maxWidth:250}).openPopup();
+    mainMap.setView([+lat,+lon],14);
+    toast('success','📍 Found: '+q,display_name.substring(0,80),'Nominatim API',4000);
+  }catch(e){toast('warning','Search Error',e.message,'',4000);}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// THERMAL TOGGLE
+// ═══════════════════════════════════════════════════════════════
+function toggleThermal(){
+  thermalOn=!thermalOn;
+  const tp=document.querySelector('#main-map .leaflet-tile-pane');
+  if(tp) tp.classList.toggle('thermal',thermalOn);
+  const btn=$('btn-thermal');
+  btn.classList.toggle('on',thermalOn); btn.textContent=thermalOn?'🌡️ NORMAL':'🌡️ THERMAL';
+  toast('info',thermalOn?'🌡️ THERMAL VIEW ON':'🎨 NORMAL VIEW','Map display mode changed.','',3000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// LIVE APIs — USGS + Open-Meteo
+// ═══════════════════════════════════════════════════════════════
+async function loadLiveAPIs(){
+  if(!mainMap) return;
+  await Promise.allSettled([loadUSGS(), loadWeather()]);
+}
+
+async function loadUSGS(){
+  try{
+    const r=await fetch('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/significant_month.geojson');
+    const data=await r.json(); const features=data.features||[];
+    liveApiLayers.usgs.forEach(m=>mainMap.removeLayer(m)); liveApiLayers.usgs=[];
+    let cnt=0;
+    features.slice(0,12).forEach(f=>{
+      const [lng,lat]=f.geometry.coordinates; const p=f.properties;
+      const mag=p.mag||0; const col=mag>=7?'#ef4444':mag>=6?'#f97316':mag>=5?'#eab308':'#22c55e';
+      const m=L.marker([lat,lng],{icon:L.divIcon({className:'',html:`<div class="dis-pin" style="width:28px;height:28px;border-color:${col};box-shadow:0 0 10px ${col};background:${col}22">🌋</div>`,iconSize:[28,28],iconAnchor:[14,14]})})
+        .addTo(mainMap)
+        .bindPopup(`<div class="mpop"><b>🌋 M${mag.toFixed(1)} — ${p.place}</b><div class="mpop-row"><span style="font-size:9px;font-weight:700;color:${col}">USGS LIVE</span><span style="font-size:9px;color:#64748b">${new Date(p.time).toLocaleDateString()}</span></div><button class="mpop-btn" onclick="findNearby(${lat},${lng},'quake')">🔍 NEARBY SERVICES</button></div>`,{maxWidth:240});
+      liveApiLayers.usgs.push(m); cnt++;
+    });
+    sv('usgs-cnt',cnt); sh('usgs-badge');
+    if(cnt) toast('info','🌋 USGS Live Earthquakes',`${cnt} significant earthquakes this month loaded on map.`,'USGS API',5000);
+  }catch(e){console.warn('[USGS]',e);}
+}
+
+const WX_CITIES=[
+  {name:'Chennai',lat:13.08,lng:80.27},
+  {name:'Mumbai',lat:19.07,lng:72.87},
+  {name:'Delhi',lat:28.70,lng:77.10},
+  {name:'Kolkata',lat:22.57,lng:88.36},
+  {name:'Coimbatore',lat:11.02,lng:76.96},
+];
+async function loadWeather(){
+  try{
+    liveApiLayers.weather.forEach(m=>mainMap.removeLayer(m)); liveApiLayers.weather=[];
+    let cnt=0;
+    for(const city of WX_CITIES){
+      const r=await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${city.lat}&longitude=${city.lng}&current=temperature_2m,weathercode,windspeed_10m,precipitation&timezone=auto`);
+      const d=await r.json(); const c=d.current||{};
+      const temp=c.temperature_2m??'?'; const wind=c.windspeed_10m??0; const wcode=c.weathercode??0;
+      const isAlert=wind>40||wcode>=80; const col=isAlert?'#ef4444':'#3b82f6';
+      const ico=wcode>=80?'⛈️':wcode>=60?'🌧️':wcode>=45?'🌫️':temp>40?'☀️':'🌤️';
+      const m=L.marker([city.lat,city.lng],{icon:L.divIcon({className:'',html:`<div style="background:${col}22;border:1.5px solid ${col};border-radius:7px;padding:2px 8px;font-size:9px;font-weight:700;color:${col};white-space:nowrap;backdrop-filter:blur(4px)">${ico} ${city.name} ${temp}°C</div>`,iconSize:[null,null],iconAnchor:[0,0]})})
+        .addTo(mainMap)
+        .bindPopup(`<div class="mpop"><b>${ico} ${city.name} Weather</b><div class="mpop-row"><span style="font-size:9px;font-weight:700;color:#06b6d4">OPEN-METEO LIVE</span></div><div class="mpop-row"><span>Temperature</span><span style="color:${temp>40?'#ef4444':'#e2e8f0'}">${temp}°C</span></div><div class="mpop-row"><span>Wind</span><span style="color:${wind>40?'#ef4444':'#e2e8f0'}">${wind} km/h</span></div><div class="mpop-row"><span>Rain</span><span>${c.precipitation??0} mm</span></div>${isAlert?'<div style="margin-top:6px;color:#ef4444;font-weight:700;font-size:10px">⚠️ SEVERE WEATHER ALERT</div>':''}<button class="mpop-btn" onclick="findNearby(${city.lat},${city.lng},'${city.name}')">🔍 NEARBY SERVICES</button></div>`,{maxWidth:240});
+      liveApiLayers.weather.push(m); cnt++;
+      if(isAlert) toast('warning',`⛈️ Severe Weather — ${city.name}`,`Wind ${wind} km/h, Temp ${temp}°C. Drone operations may be affected.`,'Open-Meteo API',8000);
+    }
+    sv('wx-cnt',cnt); sh('wx-badge');
+  }catch(e){console.warn('[Weather]',e);}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NEAREST EMERGENCY SERVICES — Overpass API
+// ═══════════════════════════════════════════════════════════════
+const SVC_TYPES=[
+  {key:'amenity=hospital',   ico:'🏥', label:'Hospital',    col:'#ef4444'},
+  {key:'amenity=clinic',     ico:'🏥', label:'Clinic',      col:'#f97316'},
+  {key:'amenity=fire_station',ico:'🚒',label:'Fire Stn',    col:'#ef4444'},
+  {key:'amenity=police',     ico:'🚔', label:'Police',      col:'#3b82f6'},
+  {key:'amenity=pharmacy',   ico:'💊', label:'Pharmacy',    col:'#22c55e'},
+];
+let servicesVisible=false;
+async function findNearby(lat,lng,label){
+  if(!mainMap)return;
+  liveApiLayers.services.forEach(m=>mainMap.removeLayer(m)); liveApiLayers.services=[];
+  toast('info','🔍 Finding Nearby Services','Querying Overpass API (OpenStreetMap)…','Overpass API',3000);
+  for(const svc of SVC_TYPES){
+    try{
+      const q=`[out:json][timeout:8];node[${svc.key}](around:5000,${lat},${lng});out 3;`;
+      const r=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',body:q,headers:{'Content-Type':'text/plain'}});
+      const data=await r.json();
+      (data.elements||[]).slice(0,3).forEach(n=>{
+        const name=n.tags?.name||svc.label; const dist=Math.round(L.latLng(lat,lng).distanceTo([n.lat,n.lon]));
+        const m=L.marker([n.lat,n.lon],{icon:L.divIcon({className:'',html:`<div class="srvc-tag" style="border-color:${svc.col};color:${svc.col}">${svc.ico} ${name.substring(0,18)}</div>`,iconSize:[null,null],iconAnchor:[0,0]})})
+          .addTo(mainMap)
+          .bindPopup(`<div class="mpop"><b>${svc.ico} ${name}</b><div class="mpop-row"><span>Distance</span><span style="color:var(--green);font-weight:700">${dist}m away</span></div><div class="mpop-row"><span>Type</span><span>${svc.label}</span></div></div>`,{maxWidth:200});
+        liveApiLayers.services.push(m);
+      });
+    }catch{}
+  }
+  mainMap.setView([lat,lng],14);
+  const totalSvc=liveApiLayers.services.length;
+  toast('success',`🗺️ ${totalSvc} Services Found Near ${label}`,`Hospitals, clinics, fire stations, police, pharmacies within 5km.`,'Overpass API',6000);
+  servicesOn=true; $('btn-srvc').classList.add('on');
+}
+function toggleServices(){
+  servicesOn=!servicesOn;
+  liveApiLayers.services.forEach(m=>servicesOn?mainMap.addLayer(m):mainMap.removeLayer(m));
+  $('btn-srvc').classList.toggle('on',servicesOn);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// EMERGENCY
+// ═══════════════════════════════════════════════════════════════
+function setEmg(on){
+  emergActive=on; dCmd({action:'set_emergency',value:on});
+  $('echip').style.display=on?'flex':'none';
+  $('e-on').style.background=on?'#7f1d1d':'var(--card2)';
+  $('e-on').style.borderColor=on?'var(--red)':'var(--dim)';
+  $('e-on').style.color=on?'var(--red)':'var(--muted)';
+  $('e-off').style.background=!on?'#1e3a5f':'var(--card2)';
+  $('e-off').style.borderColor=!on?'var(--blue)':'var(--dim)';
+  $('e-off').style.color=!on?'var(--blue)':'var(--muted)';
+  toast(on?'emergency':'success',on?'🔴 EMERGENCY ACTIVATED':'✅ Emergency Cleared',
+    on?'CSBS Block fire alert active. A* rerouting.':'Normal patrol resumed.','A* + YOLO + MPC',on?0:6000);
+}
+function trigSOS(){
+  const btn=$('sos-btn'); btn.classList.toggle('on');
+  if(btn.classList.contains('on')){
+    const c=droneMarker?droneMarker.getLatLng():{lat:'11.0168',lng:'76.9558'};
+    sv('sos-coords',`GPS: ${parseFloat(c.lat).toFixed(6)}°, ${parseFloat(c.lng).toFixed(6)}°`);
+    sh('sos-modal','flex');
+    toast('critical','🆘 SOS ACTIVATED','Emergency signal broadcasting to all units.','RL+MPC+VFH',0);
+  } else closeM('sos-modal');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════════════════════
+async function fetchNotifCount(){
+  try{const r=await api('/api/notifications/unread-count');const n=$('nbadge');if(r.count>0){n.textContent=r.count>9?'9+':r.count;n.style.display='flex';}else n.style.display='none';}catch{}
+}
+function toggleNotif(){
+  notifOpen=!notifOpen;
+  const p=$('notif-panel'); p.style.display=notifOpen?'block':'none';
+  if(notifOpen) loadNotif();
+}
+async function loadNotif(){
+  try{
+    const r=await api('/api/notifications');
+    const l=$('notif-list');
+    l.innerHTML=(r.notifications||[]).slice(0,15).map(n=>`
+      <div class="notif-item ${n.is_read?'':'unread'}">
+        <div style="font-weight:700;font-size:11px;margin-bottom:2px">${n.title}</div>
+        <div style="font-size:10px;color:#94a3b8;line-height:1.4">${n.message?.substring(0,100)}${(n.message?.length||0)>100?'...':''}</div>
+        <div style="font-size:9px;color:var(--muted);margin-top:3px">${relTime(n.created_at)}</div>
+      </div>`).join('')||'<div style="padding:20px;text-align:center;color:var(--muted);font-size:11px">No notifications</div>';
+  }catch{}
+}
+async function markRead(){try{await api('/api/notifications/mark-read','POST');$('nbadge').style.display='none';loadNotif();}catch{}}
+function handleNotif(n){fetchNotifCount(); toast(n.type||'info',n.title,n.message,'PubSub',0);}
+document.addEventListener('click',e=>{
+  const p=$('notif-panel'),b=$('notif-ico');
+  if(notifOpen&&p&&b&&!p.contains(e.target)&&!b.contains(e.target)){notifOpen=false;p.style.display='none';}
+});
+
+// ═══════════════════════════════════════════════════════════════
+// COMPLAINTS
+// ═══════════════════════════════════════════════════════════════
+async function loadComplaints(){
+  try{
+    const r=await api('/api/complaints');
+    const st=$('cf-status')?.value||'', ty=$('cf-type')?.value||'';
+    let cc=r.complaints||[]; if(st) cc=cc.filter(c=>c.status===st); if(ty) cc=cc.filter(c=>c.type===ty);
+    renderCompStats(r.complaints||[]); renderCompList(cc);
+  }catch(e){console.error(e);}
+}
+function renderCompStats(all){
+  const s=$('comp-stats-row'); if(!s) return;
+  const cnt={pending:0,acknowledged:0,in_progress:0,resolved:0};
+  all.forEach(c=>{cnt[c.status]=(cnt[c.status]||0)+1;});
+  const items=[['Total',all.length,'var(--cyan)','📋'],['Pending',cnt.pending,'var(--yellow)','⏳'],['Active',cnt.in_progress,'var(--accent)','🚀'],['Resolved',cnt.resolved,'var(--green)','✅'],['Critical',all.filter(c=>c.priority==='critical').length,'var(--red)','🔴']];
+  s.innerHTML=items.map(([l,n,col,ic])=>`<div class="c" style="text-align:center;padding:10px 6px"><div style="font-size:20px;margin-bottom:4px">${ic}</div><div style="font-size:22px;font-weight:800;color:${col};font-family:'Exo 2',sans-serif">${n}</div><div class="lbl">${l}</div></div>`).join('');
+}
+function renderCompList(comps){
+  const l=$('comp-list'); if(!l) return;
+  if(!comps.length){l.innerHTML='<div style="text-align:center;color:var(--muted);padding:40px;font-size:13px">No reports found.</div>';return;}
+  const pi={critical:'🔴',high:'🟠',medium:'🟡',low:'🟢'};
+  l.innerHTML=comps.map(c=>`
+    <div class="tblrow" style="grid-template-columns:32px 1fr 90px 90px 82px 82px 110px${c.priority==='critical'?';border-left:3px solid var(--red)':''}" onclick="openComp(${c.id})">
+      <span style="color:var(--muted);font-size:9px">#${c.id}</span>
+      <div><div style="font-weight:700;font-size:11px">${c.title}</div><div style="color:var(--muted);font-size:9px;margin-top:1px">${c.full_name||c.username||'--'}</div></div>
+      <span style="font-size:11px">${ICO[c.type]||'📌'} ${c.type}</span>
+      <span>${pi[c.priority]||'⚪'} <span style="font-size:10px;text-transform:capitalize">${c.priority}</span></span>
+      <span class="st-${c.status}" style="font-size:9px">${c.status.replace('_',' ').toUpperCase()}</span>
+      <span style="font-size:10px">${c.drone_dispatched?'🚁 '+c.drone_id:'—'}</span>
+      <span style="color:var(--muted);font-size:9px">${relTime(c.created_at)}</span>
+    </div>`).join('');
+}
+async function openComp(id){
+  try{
+    const c=await api('/api/complaints/'+id);
+    const pc={critical:'var(--red)',high:'var(--accent)',medium:'var(--yellow)',low:'var(--green)'};
+    $('comp-modal-body').innerHTML=`
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:13px">
+        <div class="cs"><div class="lbl">Type</div><div style="font-size:12px;margin-top:3px">${ICO[c.type]||'📌'} ${c.type?.toUpperCase()}</div></div>
+        <div class="cs"><div class="lbl">Priority</div><div style="font-size:12px;margin-top:3px;color:${pc[c.priority]||'#fff'}">${c.priority?.toUpperCase()}</div></div>
+        <div class="cs"><div class="lbl">Status</div><span class="st-${c.status}" style="margin-top:4px;display:inline-block">${c.status?.replace('_',' ').toUpperCase()}</span></div>
+        <div class="cs"><div class="lbl">Reporter</div><div style="font-size:11px;margin-top:3px">${c.full_name||c.username||'--'}</div></div>
+      </div>
+      <div class="cs" style="margin-bottom:11px"><div class="lbl" style="margin-bottom:5px">Description</div><div style="font-size:11px;line-height:1.6;color:#94a3b8">${c.description}</div></div>
+      ${c.location?`<div class="cs" style="margin-bottom:11px"><div class="lbl">Location</div><div style="font-size:11px;margin-top:3px">📍 ${c.location}</div></div>`:''}
+      ${c.admin_notes?`<div class="cs" style="margin-bottom:11px;border-color:var(--cyan)"><div class="lbl" style="color:var(--cyan)">Admin Notes</div><div style="font-size:11px;margin-top:3px">${c.admin_notes}</div></div>`:''}
+      <div style="font-weight:800;font-size:10px;letter-spacing:1.5px;color:var(--cyan);margin-bottom:9px">UPDATE REPORT</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px">
+        <div><div class="lbl" style="margin-bottom:5px">Status</div><select id="u-st" class="fsel">${['pending','acknowledged','in_progress','resolved','closed'].map(s=>`<option value="${s}"${s===c.status?' selected':''}>${s.replace('_',' ').toUpperCase()}</option>`).join('')}</select></div>
+        <div><div class="lbl" style="margin-bottom:5px">Priority</div><select id="u-pr" class="fsel">${['low','medium','high','critical'].map(p=>`<option value="${p}"${p===c.priority?' selected':''}>${p.toUpperCase()}</option>`).join('')}</select></div>
+      </div>
+      <div style="margin-bottom:9px"><div class="lbl" style="margin-bottom:5px">Assign Drone</div><select id="u-dr" class="fsel"><option value="">None</option>${['DHMR-3200','DHMR-3201','DHMR-3202','DHMR-3203'].map(d=>`<option${c.drone_id===d?' selected':''}>${d}</option>`).join('')}</select></div>
+      <div class="fg" style="margin-bottom:11px"><div class="lbl" style="margin-bottom:5px">Admin Notes</div><textarea id="u-no" class="fta" style="min-height:60px">${c.admin_notes||''}</textarea></div>
+      <div style="display:flex;gap:8px"><button onclick="updComp(${c.id})" class="sub-btn" style="flex:1;margin:0">💾 UPDATE</button><button onclick="closeM('comp-modal')" class="fbtn" style="flex:0 0 90px">Cancel</button></div>`;
+    sh('comp-modal','flex');
+  }catch(e){toast('warning','Error',e.message,'',4000);}
+}
+async function updComp(id){
+  const dr=$('u-dr').value;
+  try{
+    await api('/api/complaints/'+id,'PATCH',{status:$('u-st').value,priority:$('u-pr').value,admin_notes:$('u-no').value,drone_dispatched:!!dr,drone_id:dr||null});
+    closeM('comp-modal'); loadComplaints();
+    toast('success','✅ Updated','Report updated. User notified via WebSocket.','',5000);
+  }catch(e){toast('warning','Error',e.message,'',4000);}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ANALYTICS
+// ═══════════════════════════════════════════════════════════════
+async function loadAnalytics(){
+  try{
+    const s=await api('/api/admin/stats');
+    const as=$('an-stats'); if(as){
+      as.innerHTML=[['Total',s.total_complaints,'📋','var(--cyan)'],['Pending',s.pending,'⏳','var(--yellow)'],['Users',s.total_users,'👥','var(--green)'],['Emergencies',s.active_emergencies,'🚨','var(--red)']].map(([l,n,i,c])=>`<div class="c stat-big"><span class="stat-num" style="color:${c};font-family:'Exo 2',sans-serif">${n}</span><span style="font-size:20px">${i}</span><span class="stat-lbl">${l}</span></div>`).join('');
+    }
+    const at=$('an-types'); if(at){
+      const raw=s.by_type?.length?s.by_type:[{type:'fire',cnt:5},{type:'flood',cnt:3},{type:'other',cnt:4}];
+      at.innerHTML=raw.map(({type,cnt})=>`<div style="background:var(--card2);border:1px solid var(--border);border-radius:8px;padding:10px 14px;text-align:center;min-width:75px"><div style="font-size:18px;margin-bottom:3px">${ICO[type]||'📌'}</div><div style="font-weight:800;font-size:18px;color:var(--accent);font-family:'Exo 2',sans-serif">${cnt}</div><div style="font-size:8px;color:var(--muted)">${type.toUpperCase()}</div></div>`).join('');
+    }
+    const aa=$('an-algos'); if(aa){
+      const algos=[['PID','Kp=1.2 Ki=0.08 Kd=0.40',94],['Kalman','σ²=0.023',88],['A* Path','Nodes:24',98],['YOLO v8','30fps',emergActive?61:92],['Q-Learn','ε=0.15',77],['MPC N=10','J=4.82',83]];
+      aa.innerHTML=algos.map(([n,d,p])=>`<div><div style="display:flex;justify-content:space-between;font-size:9px;margin-bottom:3px"><span style="font-weight:700">${n}</span><span style="color:var(--muted)">${d}</span></div><div style="height:5px;background:var(--border);border-radius:3px;overflow:hidden"><div style="width:${p}%;height:100%;background:${p>85?'var(--green)':p>70?'var(--accent)':'var(--red)'};border-radius:3px"></div></div></div>`).join('');
+    }
+    const af=$('an-fleet'); if(af){
+      af.innerHTML=FLEET.map(d=>{const c={EMERGENCY:'var(--red)',ACTIVE:'var(--green)',IDLE:'var(--muted)'}[d.st]||'var(--muted)';return`<div class="cs" style="border-color:${c}44"><div style="display:flex;justify-content:space-between;margin-bottom:6px"><span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--cyan)">${d.id}</span><span style="font-size:9px;font-weight:700;color:${c}">${d.st}</span></div><div class="bbar"><div class="bfil" style="width:${d.bat}%;background:${d.bat>50?'var(--green)':d.bat>20?'var(--accent)':'var(--red)'}"></div></div><div style="font-size:9px;color:var(--muted);margin-top:4px">${d.task}</div></div>`;}).join('');
+    }
+  }catch(e){console.error(e);}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// USERS
+// ═══════════════════════════════════════════════════════════════
+async function loadUsers(){
+  try{
+    const r=await api('/api/admin/users');
+    const l=$('users-list'); if(!l) return;
+    l.innerHTML=(r.users||[]).map(u=>`
+      <div class="tblrow" style="grid-template-columns:36px 1fr 140px 90px 80px 110px">
+        <span style="font-size:18px">${u.avatar||'👤'}</span>
+        <div><div style="font-weight:700;font-size:11px">${u.full_name||u.username}</div><div style="color:var(--muted);font-size:9px">${u.email}</div></div>
+        <span style="font-size:10px;color:#94a3b8">${u.department||'—'}</span>
+        <span style="color:${u.role==='admin'?'var(--red)':'var(--blue)'};font-weight:700;font-size:10px">${u.role?.toUpperCase()}</span>
+        <span style="font-size:10px">—</span>
+        <span style="color:var(--muted);font-size:9px">${relTime(u.created_at)}</span>
+      </div>`).join('');
+  }catch(e){console.error(e);}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// USER: REPORT
+// ═══════════════════════════════════════════════════════════════
+function selType(t,el){
+  selectedType=t; document.querySelectorAll('.type-btn').forEach(b=>{b.classList.remove('sel');});
+  el.classList.add('sel'); $('rep-type').value=t;
+}
+async function submitReport(){
+  const title=$('rep-title').value.trim(), desc=$('rep-desc').value.trim();
+  if(!title||!desc){toast('warning','Missing Fields','Please fill in title and description.','',4000);return;}
+  try{
+    await api('/api/complaints','POST',{title,description:desc,type:selectedType||'other',location:$('rep-loc').value,priority:$('rep-prio').value});
+    sh('rep-ok'); $('rep-title').value=''; $('rep-desc').value=''; $('rep-loc').value='';
+    toast('success','✅ Submitted','Admin notified instantly. Drone may be dispatched.','A*+YOLO+MPC',0);
+    setTimeout(()=>hi('rep-ok'),8000);
+  }catch(e){toast('warning','Error',e.message,'',4000);}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// USER: MY REPORTS
+// ═══════════════════════════════════════════════════════════════
+async function loadMyReports(){
+  try{
+    const r=await api('/api/complaints'); const l=$('my-reports'); if(!l) return;
+    const cc=r.complaints||[];
+    if(!cc.length){l.innerHTML='<div style="text-align:center;color:var(--muted);padding:40px">📭 No reports yet.</div>';return;}
+    const pc={critical:'var(--red)',high:'var(--accent)',medium:'var(--yellow)',low:'var(--green)'};
+    l.innerHTML=cc.map(c=>`
+      <div class="crow ${c.priority==='critical'?'urgent':''}">
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:8px">
+          <div style="display:flex;align-items:center;gap:10px"><span style="font-size:22px">${ICO[c.type]||'📌'}</span>
+            <div><div style="font-weight:700;font-size:12px">${c.title}</div><div style="color:var(--muted);font-size:9px;margin-top:1px">📍 ${c.location||'—'} · ${relTime(c.created_at)}</div></div></div>
+          <div style="text-align:right;flex-shrink:0"><span class="st-${c.status}" style="font-size:9px">${c.status?.replace('_',' ').toUpperCase()}</span><div style="margin-top:4px;font-size:9px;font-weight:700;color:${pc[c.priority]||'#fff'}">${c.priority?.toUpperCase()}</div></div>
+        </div>
+        <div style="font-size:11px;color:#94a3b8;line-height:1.5">${c.description?.substring(0,160)}${(c.description?.length||0)>160?'...':''}</div>
+        ${c.drone_dispatched?`<div style="margin-top:6px;font-size:10px;color:var(--accent)">🚁 ${c.drone_id} dispatched</div>`:''}
+        ${c.admin_notes?`<div style="margin-top:5px;font-size:10px;color:var(--cyan)">💬 Admin: ${c.admin_notes.substring(0,80)}</div>`:''}
+      </div>`).join('');
+  }catch(e){console.error(e);}
+}
+
+// ═══════════════════════════════════════════════════════════════
+// FLEET (user view)
+// ═══════════════════════════════════════════════════════════════
+function renderFleet(){
+  const w=$('fleet-wrap'); if(!w) return;
+  w.innerHTML=FLEET.map(d=>{const c={EMERGENCY:'var(--red)',ACTIVE:'var(--green)',IDLE:'var(--muted)'}[d.st]||'var(--muted)';return`<div class="cs" style="${d.st==='EMERGENCY'?'border-color:var(--red);animation:blink 2s infinite':''}"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--cyan)">${d.id}</span><span style="font-size:8px;color:${c};font-weight:700">${d.st}</span></div><div class="bbar"><div class="bfil" style="width:${d.bat}%;background:${d.bat>50?'var(--green)':d.bat>20?'var(--accent)':'var(--red)'}"></div></div><div style="font-size:9px;color:var(--muted);margin-top:3px">📍 ${d.loc}</div></div>`;}).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CHATBOT
+// ═══════════════════════════════════════════════════════════════
+function toggleChat(){const b=$('chat-box');b.classList.toggle('show');if(b.classList.contains('show'))$('chat-inp').focus();}
+async function sendChat(){
+  const inp=$('chat-inp');const msg=inp.value.trim();if(!msg)return;
+  inp.value=''; addBubble(msg,'user'); $('typing').style.display='flex'; scrollChat();
+  try{const r=await api('/api/chat','POST',{message:msg,session_id:chatSession});$('typing').style.display='none';addBubble(r.reply||'I could not process that.','bot');}
+  catch{$('typing').style.display='none';addBubble('⚠️ Backend offline. Start the Python server on localhost:8000.','bot');}
+}
+function addBubble(msg,role){const d=document.createElement('div');d.className='cbub '+role;d.innerHTML=msg.replace(/\n/g,'<br>');$('chat-msgs').appendChild(d);scrollChat();}
+function scrollChat(){const m=$('chat-msgs');m.scrollTop=m.scrollHeight;}
+
+// ═══════════════════════════════════════════════════════════════
+// TOAST SYSTEM
+// ═══════════════════════════════════════════════════════════════
+const TICO={emergency:'🚨',warning:'⚠️',info:'📡',success:'✅',critical:'🔴'};
+function toast(type,title,msg,algo,dur){
+  const id='t'+Date.now()+Math.random().toString(36).slice(2);
+  const el=document.createElement('div');el.id=id;el.className='toast '+type;
+  const tc={emergency:'#ef4444',warning:'#eab308',info:'#3b82f6',success:'#22c55e',critical:'#a855f7'}[type]||'#3b82f6';
+  el.innerHTML=`<div class="t-ico">${TICO[type]||'ℹ️'}</div><div class="t-body"><div class="t-title">${title}</div><div class="t-msg">${msg||''}</div>${algo?`<div class="t-algo">ALGO: ${algo}</div>`:''}</div><button class="t-close" onclick="rmToast('${id}')">✕</button>${dur>0?`<div class="t-prog" style="animation-duration:${dur}ms;color:${tc}"></div>`:''}`;
+  el.onclick=e=>{if(!e.target.classList.contains('t-close'))rmToast(id);};
+  $('toasts').appendChild(el);
+  const all=$('toasts').querySelectorAll('.toast');if(all.length>6)rmToast(all[0].id);
+  if(dur>0)setTimeout(()=>rmToast(id),dur+400);
+}
+function rmToast(id){const e=$(id);if(e){e.style.animation='toastIn .3s ease reverse';setTimeout(()=>e?.remove(),300);}}
+function closeM(id){const e=$(id);if(e)e.style.display='none';}
+
+// ═══════════════════════════════════════════════════════════════
+// SESSION RESTORE ON PAGE LOAD
+// ═══════════════════════════════════════════════════════════════
+window.onload=()=>{
+  const t=sessionStorage.getItem('md_t');
+  if(t){token=t;role=sessionStorage.getItem('md_r')||'user';username=sessionStorage.getItem('md_u')||'';avatar=sessionStorage.getItem('md_a')||'👤';fullName=sessionStorage.getItem('md_f')||username;hi('login-page');sh('app','flex');$('app').style.display='flex';initApp();}
+  selRole('admin');
+};
+</script>
+</body>
+</html>
